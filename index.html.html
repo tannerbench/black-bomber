@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🖤 黒爆弾 - Math Bomber</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a28;
+    --border: #2a2a40;
+    --accent: #ff4444;
+    --accent2: #ff8800;
+    --green: #00ff88;
+    --blue: #4488ff;
+    --text: #e8e8f0;
+    --text2: #888899;
+    --bomb-body: #222233;
+    --bomb-shine: #3a3a55;
+    --fuse: #cc8844;
+    --spark: #ffcc00;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(68,136,255,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(255,68,68,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; position: relative; z-index: 1; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== START SCREEN ===== */
+  #startScreen {
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .start-wrap {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .logo {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .logo-bomb {
+    font-size: 72px;
+    display: block;
+    animation: bombFloat 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 24px rgba(120,120,120,0.8)) drop-shadow(0 0 6px rgba(255,255,255,0.1));
+  }
+
+  @keyframes bombFloat {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-10px) rotate(5deg); }
+  }
+
+  .logo h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(28px, 6vw, 46px);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    background: linear-gradient(135deg, #ffffff 0%, #999999 40%, #eeeeee 70%, #aaaaaa 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradShift 4s linear infinite;
+  }
+
+  @keyframes gradShift {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .logo-sub {
+    color: var(--text2);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    margin-top: 6px;
+  }
+
+  .logo p {
+    color: var(--text2);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    margin-top: 6px;
+  }
+
+  .settings-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .setting-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--text2);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .player-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Genre card grid */
+  .genre-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .genre-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 8px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .genre-card .gc-icon { font-size: 24px; display: block; }
+  .genre-card .gc-label { font-size: 12px; color: var(--text2); }
+
+  .genre-card:hover { border-color: var(--accent2); color: var(--accent2); }
+  .genre-card:hover .gc-label { color: var(--accent2); }
+
+  .genre-card.active {
+    background: linear-gradient(135deg, rgba(255,136,0,0.18), rgba(255,68,68,0.18));
+    border-color: var(--accent2);
+    color: white;
+    box-shadow: 0 4px 16px rgba(255,100,0,0.25);
+  }
+
+  .genre-card.active .gc-label { color: var(--accent2); }
+
+  .genre-card.all-card {
+    grid-column: span 3;
+    flex-direction: row;
+    gap: 10px;
+    padding: 10px 16px;
+    justify-content: center;
+  }
+
+  .genre-card.all-card.active {
+    background: linear-gradient(135deg, #ff6600, #ff2222);
+    border-color: transparent;
+    box-shadow: 0 4px 16px rgba(255,100,0,0.4);
+  }
+
+  .genre-card.all-card.active .gc-label { color: rgba(255,255,255,0.8); }
+
+  .sel-btn {
+    flex: 1;
+    min-width: 60px;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .sel-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .sel-btn.active {
+    background: linear-gradient(135deg, #ff8800, #ff4444);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 4px 16px rgba(255,100,0,0.4);
+  }
+
+  .count-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .count-btn {
+    width: 44px; height: 44px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .count-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .count-display {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent2);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .count-label { color: var(--text2); font-size: 14px; }
+
+  .start-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #ff6600, #ff2222);
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 6px 24px rgba(255,68,0,0.4);
+  }
+
+  .start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 32px rgba(255,68,0,0.6);
+  }
+
+  .start-btn:active { transform: translateY(0); }
+
+  /* ===== TRANSITION SCREEN ===== */
+  #transScreen {
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+  }
+
+  .trans-content {
+    text-align: center;
+    animation: zoomIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes zoomIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .trans-player {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(28px, 8vw, 56px);
+    font-weight: 900;
+    color: var(--accent2);
+    text-shadow: 0 0 30px rgba(255,136,0,0.6);
+    margin-bottom: 12px;
+  }
+
+  .trans-label {
+    font-size: 20px;
+    color: var(--text2);
+    letter-spacing: 0.1em;
+  }
+
+  .trans-qnum {
+    margin-top: 20px;
+    font-size: 16px;
+    color: var(--text2);
+  }
+
+  .trans-countdown {
+    margin-top: 32px;
+    font-family: 'Orbitron', monospace;
+    font-size: 80px;
+    font-weight: 900;
+    color: var(--accent);
+    animation: countPulse 1s ease-in-out;
+  }
+
+  @keyframes countPulse {
+    0% { transform: scale(1.4); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ===== GAME SCREEN ===== */
+  #gameScreen {
+    padding: 12px 16px;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 600px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .qnum-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  .player-badge {
+    background: linear-gradient(135deg, #ff6600, #ff2222);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 900;
+    color: white;
+    letter-spacing: 0.05em;
+  }
+
+  .genre-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--blue);
+  }
+
+  /* BOMB + TIMER CENTER */
+  .bomb-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 0;
+  }
+
+  .bomb-wrapper {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bomb-icon {
+    font-size: 72px;
+    display: block;
+    transition: filter 0.3s;
+    filter: drop-shadow(0 0 15px rgba(255,100,0,0.3));
+    position: relative;
+    z-index: 1;
+  }
+
+  .bomb-wrapper.shaking .bomb-icon {
+    animation: bombShake 0.3s infinite;
+  }
+
+  @keyframes bombShake {
+    0%, 100% { transform: rotate(-8deg) translateX(-2px); }
+    25% { transform: rotate(8deg) translateX(2px); }
+    50% { transform: rotate(-5deg) translateX(-3px); }
+    75% { transform: rotate(5deg) translateX(3px); }
+  }
+
+  .bomb-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,80,0,0.2) 0%, transparent 70%);
+    animation: glowPulse 1.5s ease-in-out infinite;
+  }
+
+  .bomb-wrapper.danger .bomb-glow {
+    background: radial-gradient(circle, rgba(255,20,0,0.4) 0%, transparent 70%);
+    animation: glowPulse 0.5s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { transform: scale(1); opacity: 0.7; }
+    50% { transform: scale(1.3); opacity: 1; }
+  }
+
+  .timer-display {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(48px, 12vw, 72px);
+    font-weight: 900;
+    color: var(--green);
+    line-height: 1;
+    transition: color 0.3s;
+    text-shadow: 0 0 20px rgba(0,255,136,0.3);
+    letter-spacing: -0.02em;
+  }
+
+  .timer-display.warning { color: var(--accent2); text-shadow: 0 0 20px rgba(255,136,0,0.5); }
+  .timer-display.danger {
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(255,68,68,0.6);
+    animation: timerBlink 0.5s step-end infinite;
+  }
+
+  @keyframes timerBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .timer-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--text2);
+    text-transform: uppercase;
+  }
+
+  /* QUESTION AREA */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .q-level {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .level-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  .level-1 .level-dot { background: #44ff88; }
+  .level-2 .level-dot { background: #88aaff; }
+  .level-3 .level-dot { background: #ffaa44; }
+  .level-4 .level-dot { background: #ff4466; }
+
+  .level-text {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .level-1 .level-text { color: #44ff88; }
+  .level-2 .level-text { color: #88aaff; }
+  .level-3 .level-text { color: #ffaa44; }
+  .level-4 .level-text { color: #ff4466; }
+
+  .q-text {
+    font-size: clamp(18px, 4.5vw, 26px);
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .q-text .blank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    height: 40px;
+    background: var(--surface2);
+    border: 2px solid var(--accent2);
+    border-radius: 8px;
+    color: var(--accent2);
+    font-family: 'Orbitron', monospace;
+    font-size: 20px;
+    font-weight: 900;
+    vertical-align: middle;
+    margin: 0 4px;
+    padding: 0 8px;
+    transition: all 0.15s;
+  }
+
+  .q-text .blank.filled {
+    border-color: var(--green);
+    color: var(--green);
+    background: rgba(0,255,136,0.08);
+  }
+
+  /* ANSWER AREA */
+  .answer-area {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .answer-display {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .answer-label {
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    color: var(--text2);
+    text-transform: uppercase;
+  }
+
+  .answer-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--green);
+    min-width: 60px;
+    text-align: right;
+    letter-spacing: 0.05em;
+  }
+
+  .answer-value.empty { color: var(--border); }
+
+  /* NUMPAD */
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .num-btn {
+    aspect-ratio: 1;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(18px, 4vw, 26px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.1s;
+    display: flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .num-btn:hover { border-color: var(--blue); color: var(--blue); background: rgba(68,136,255,0.08); }
+  .num-btn:active { transform: scale(0.9); background: rgba(68,136,255,0.15); }
+
+  .num-btn.zero-btn { grid-column: span 1; }
+  .num-btn.dot-btn { color: var(--text2); font-size: 20px; }
+
+  /* ACTION BUTTONS */
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 8px;
+  }
+
+  .action-btn {
+    padding: 14px 8px;
+    border: none;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    letter-spacing: 0.05em;
+  }
+
+  .clear-btn {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    color: var(--text2);
+  }
+
+  .clear-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .clear-btn:active { transform: scale(0.95); }
+
+  .confirm-btn {
+    background: linear-gradient(135deg, #00cc66, #00aa44);
+    color: white;
+    box-shadow: 0 4px 16px rgba(0,200,100,0.3);
+    font-size: 17px;
+  }
+
+  .confirm-btn:hover { box-shadow: 0 6px 24px rgba(0,200,100,0.5); transform: translateY(-1px); }
+  .confirm-btn:active { transform: scale(0.97); }
+
+  .pass-btn {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    color: #ffaa44;
+    font-size: 13px;
+  }
+
+  .pass-btn:hover { border-color: #ffaa44; }
+  .pass-btn:active { transform: scale(0.95); }
+  .pass-btn:disabled { color: var(--text2); border-color: var(--border); opacity: 0.5; cursor: not-allowed; }
+
+  /* FEEDBACK */
+  .feedback-overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+  }
+
+  .feedback-overlay.show { display: flex; }
+
+  .feedback-box {
+    text-align: center;
+    padding: 40px;
+    animation: feedbackPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes feedbackPop {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .feedback-icon { font-size: 80px; margin-bottom: 16px; display: block; }
+  .feedback-msg { font-family: 'Orbitron', monospace; font-size: 28px; font-weight: 900; }
+  .feedback-msg.correct { color: var(--green); }
+  .feedback-msg.wrong { color: var(--accent); }
+
+  /* SUCCESS SCREEN */
+  #successScreen {
+    align-items: center;
+    justify-content: center;
+    background: #020a05;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .success-content {
+    text-align: center;
+    z-index: 2;
+    padding: 30px;
+    animation: successReveal 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes successReveal {
+    from { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+    to { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .success-icon { font-size: 100px; display: block; margin-bottom: 16px; animation: successSpin 0.8s cubic-bezier(0.34,1.56,0.64,1); }
+
+  @keyframes successSpin {
+    from { transform: rotate(-180deg) scale(0); }
+    to { transform: rotate(0deg) scale(1); }
+  }
+
+  .success-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(24px, 7vw, 48px);
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: 0 0 40px rgba(0,255,136,0.6);
+    margin-bottom: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  .success-stats {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin: 24px 0;
+  }
+
+  .stat-box {
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.3);
+    border-radius: 12px;
+    padding: 16px 24px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--green);
+    display: block;
+  }
+
+  .stat-lbl { font-size: 12px; color: var(--text2); letter-spacing: 0.1em; margin-top: 4px; }
+
+  /* FAIL SCREEN */
+  #failScreen {
+    align-items: center;
+    justify-content: center;
+    background: #0a0203;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .fail-content {
+    text-align: center;
+    z-index: 2;
+    padding: 30px;
+  }
+
+  .fail-icon {
+    font-size: 100px;
+    display: block;
+    margin-bottom: 16px;
+    animation: explode 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes explode {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  .fail-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(40px, 12vw, 80px);
+    font-weight: 900;
+    color: var(--accent);
+    text-shadow: 0 0 60px rgba(255,68,68,0.8);
+    letter-spacing: 0.1em;
+    animation: failShake 0.4s ease;
+  }
+
+  @keyframes failShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-12px) rotate(-2deg); }
+    40% { transform: translateX(12px) rotate(2deg); }
+    60% { transform: translateX(-8px); }
+    80% { transform: translateX(8px); }
+  }
+
+  .fail-sub {
+    font-size: 18px;
+    color: var(--text2);
+    margin-top: 10px;
+  }
+
+  /* RESTART BTN */
+  .restart-btn {
+    margin-top: 32px;
+    padding: 16px 40px;
+    background: linear-gradient(135deg, #ff6600, #ff2222);
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(255,68,0,0.4);
+    transition: all 0.15s;
+  }
+
+  .restart-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(255,68,0,0.6); }
+
+  /* PARTICLES */
+  .particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: particleFly 2s ease-out forwards;
+  }
+
+  @keyframes particleFly {
+    from { transform: translate(0, 0) scale(1); opacity: 1; }
+    to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+  }
+
+  /* CORRECT FEEDBACK */
+  .correct-flash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    animation: correctFlash 0.3s ease-out forwards;
+    background: rgba(0,255,136,0.12);
+  }
+
+  @keyframes correctFlash {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .pass-used-badge {
+    font-size: 11px;
+    color: var(--text2);
+    text-align: center;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6600, #ff2222);
+    border-radius: 2px;
+    transition: width 1s linear;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ===== QUESTION SELECT SCREEN ===== */
+  #qSelectScreen {
+    flex-direction: column;
+    padding: 16px;
+    max-width: 640px;
+    margin: 0 auto;
+    width: 100%;
+    gap: 14px;
+  }
+
+  .qs-header {
+    text-align: center;
+    padding: 10px 0 4px;
+  }
+
+  .qs-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(18px, 4vw, 26px);
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: 0.06em;
+  }
+
+  .qs-subtitle {
+    color: var(--text2);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  .qs-timer-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 20px;
+  }
+
+  .qs-timer-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--green);
+    line-height: 1;
+  }
+
+  .qs-timer-val.warning { color: var(--accent2); }
+  .qs-timer-val.danger { color: var(--accent); animation: timerBlink 0.5s step-end infinite; }
+
+  .qs-timer-label { font-size: 12px; color: var(--text2); letter-spacing: 0.1em; }
+
+  .qs-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .qs-progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .qs-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), #44ffbb);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+
+  /* Level section */
+  .qs-level-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .qs-level-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px;
+  }
+
+  .qs-lv-badge {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+  }
+
+  .lv1-badge { background: rgba(68,255,136,0.15); color: #44ff88; border: 1px solid rgba(68,255,136,0.3); }
+  .lv2-badge { background: rgba(136,170,255,0.15); color: #88aaff; border: 1px solid rgba(136,170,255,0.3); }
+  .lv3-badge { background: rgba(255,170,68,0.15); color: #ffaa44; border: 1px solid rgba(255,170,68,0.3); }
+  .lv4-badge { background: rgba(255,68,102,0.15); color: #ff4466; border: 1px solid rgba(255,68,102,0.3); }
+
+  .qs-lv-count { font-size: 12px; color: var(--text2); margin-left: auto; }
+
+  /* Question cards in select screen */
+  .qs-cards-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 8px;
+  }
+
+  .qs-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .qs-card:hover:not(.done):not(.current-card) {
+    border-color: #4488ff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(68,136,255,0.2);
+  }
+
+  .qs-card.current-card {
+    border-color: var(--accent2);
+    background: rgba(255,136,0,0.08);
+    box-shadow: 0 0 20px rgba(255,136,0,0.25);
+    animation: cardPulse 1.2s ease-in-out infinite;
+  }
+
+  @keyframes cardPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(255,136,0,0.25); }
+    50% { box-shadow: 0 0 32px rgba(255,136,0,0.5); }
+  }
+
+  .qs-card.done {
+    opacity: 0.4;
+    cursor: default;
+    border-color: var(--border);
+  }
+
+  .qs-card.done::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    color: var(--green);
+    background: rgba(0,0,0,0.4);
+  }
+
+  .qs-card-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--text);
+  }
+
+  .qs-card-genre {
+    font-size: 11px;
+    color: var(--text2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .qs-card-player {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(255,136,0,0.15);
+    color: var(--accent2);
+    display: inline-block;
+    margin: 0 auto;
+  }
+
+  .qs-current-info {
+    background: var(--surface);
+    border: 1px solid var(--accent2);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .qs-ci-player {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--accent2);
+    white-space: nowrap;
+  }
+
+  .qs-ci-text {
+    font-size: 13px;
+    color: var(--text2);
+    flex: 1;
+  }
+
+  .qs-ci-arrow {
+    font-size: 22px;
+    color: var(--accent2);
+    animation: arrowBounce 0.8s ease-in-out infinite;
+  }
+
+  @keyframes arrowBounce {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(5px); }
+  }
+
+  @media (max-width: 400px) {
+    .qs-cards-row { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<!-- QUESTION SELECT SCREEN -->
+<div id="qSelectScreen" class="screen">
+  <div class="qs-header">
+    <div class="qs-title">🖤 問題を選んでください</div>
+    <div class="qs-subtitle" id="qsSubtitle">カードをタップして問題を解こう！</div>
+  </div>
+
+  <div class="qs-timer-row">
+    <span style="font-size:24px;">💣</span>
+    <div>
+      <div class="qs-timer-val" id="qsTimerDisplay">100</div>
+      <div class="qs-timer-label">秒 REMAINING</div>
+    </div>
+    <div style="flex:1">
+      <div class="qs-progress-bar">
+        <div class="qs-progress-fill" id="qsProgressBar" style="width:100%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px;">
+        <span style="font-size:11px;color:var(--text2)" id="qsDoneCount">0 / 0 問完了</span>
+        <span style="font-size:11px;color:var(--text2)" id="qsPlayerInfo">Player 1 の番</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="qs-current-info" id="qsCurrentInfo">
+    <div class="qs-ci-player" id="qsCiPlayer">Player 1</div>
+    <div class="qs-ci-text">上の問題カードから<br>好きな問題を選んでください</div>
+    <div class="qs-ci-arrow">→</div>
+  </div>
+
+  <div id="qsLevelSections"></div>
+</div>
+
+<!-- START SCREEN -->
+<div id="startScreen" class="screen active">
+  <div class="start-wrap">
+    <div class="logo">
+      <span class="logo-bomb">🖤</span>
+      <h1>黒爆弾</h1>
+      <p class="logo-sub">BLACK BOMBER — 数学爆弾解除チャレンジ</p>
+    </div>
+    <div class="settings-card">
+      <div class="setting-group">
+        <label>👥 プレイヤー人数</label>
+        <div class="player-btns" id="playerBtns">
+          <button class="sel-btn active" data-val="1" onclick="setPlayers(1)">1人</button>
+          <button class="sel-btn" data-val="2" onclick="setPlayers(2)">2人</button>
+          <button class="sel-btn" data-val="3" onclick="setPlayers(3)">3人</button>
+          <button class="sel-btn" data-val="4" onclick="setPlayers(4)">4人</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label>📝 問題数</label>
+        <div class="count-row">
+          <button class="count-btn" onclick="changeCount(-1)">−</button>
+          <span class="count-display" id="countDisplay">8</span>
+          <button class="count-btn" onclick="changeCount(1)">＋</button>
+          <span class="count-label">問</span>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label>📚 ジャンル</label>
+        <div class="genre-grid" id="genreBtns">
+          <button class="genre-card" data-val="equations" onclick="setGenre('equations')">
+            <span class="gc-icon">✏️</span>
+            <span>式と方程式</span>
+            <span class="gc-label">Equations</span>
+          </button>
+          <button class="genre-card" data-val="functions" onclick="setGenre('functions')">
+            <span class="gc-icon">📈</span>
+            <span>関数</span>
+            <span class="gc-label">Functions</span>
+          </button>
+          <button class="genre-card" data-val="geometry" onclick="setGenre('geometry')">
+            <span class="gc-icon">📐</span>
+            <span>図形・三角比</span>
+            <span class="gc-label">Geometry</span>
+          </button>
+          <button class="genre-card" data-val="probability" onclick="setGenre('probability')">
+            <span class="gc-icon">🎲</span>
+            <span>確率・統計</span>
+            <span class="gc-label">Probability</span>
+          </button>
+          <button class="genre-card" data-val="vectors" onclick="setGenre('vectors')">
+            <span class="gc-icon">🔢</span>
+            <span>ベクトル・数列</span>
+            <span class="gc-label">Vectors</span>
+          </button>
+          <button class="genre-card all-card active" data-val="all" onclick="setGenre('all')">
+            <span class="gc-icon">🌐</span>
+            <span>すべて</span>
+            <span class="gc-label">All Genres</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <button class="start-btn" onclick="startGame()">💣 ゲームスタート</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSITION SCREEN -->
+<div id="transScreen" class="screen">
+  <div class="trans-content">
+    <div class="trans-player" id="transPlayer">Player 1</div>
+    <div class="trans-label">の番です！</div>
+    <div class="trans-qnum" id="transQnum">問題 1 / 8</div>
+    <div class="trans-countdown" id="transCountdown">3</div>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="gameScreen" class="screen">
+  <div class="game-header">
+    <div class="qnum-badge" id="qnumBadge">1 / 8</div>
+    <div class="player-badge" id="playerBadge">Player 1 の番</div>
+    <div class="genre-badge" id="genreBadge">すべて</div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressBar" style="width:100%"></div>
+  </div>
+
+  <div class="bomb-area">
+    <div class="bomb-wrapper" id="bombWrapper">
+      <div class="bomb-glow"></div>
+      <span class="bomb-icon" id="bombIcon">💣</span>
+    </div>
+    <div class="timer-display" id="timerDisplay">100</div>
+    <div class="timer-label">秒 REMAINING</div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-level" id="qLevel">
+      <div class="level-dot level-1"></div>
+      <span class="level-text level-1">Level 1</span>
+    </div>
+    <div class="q-text" id="qText">問題がここに表示されます</div>
+  </div>
+
+  <div class="answer-area">
+    <div class="answer-display">
+      <span class="answer-label">あなたの答え</span>
+      <span class="answer-value empty" id="answerDisplay">―</span>
+    </div>
+
+    <div class="numpad" id="numpad">
+      <button class="num-btn" onclick="inputNum('7')">7</button>
+      <button class="num-btn" onclick="inputNum('8')">8</button>
+      <button class="num-btn" onclick="inputNum('9')">9</button>
+      <button class="num-btn" onclick="inputNum('4')">4</button>
+      <button class="num-btn" onclick="inputNum('5')">5</button>
+      <button class="num-btn" onclick="inputNum('6')">6</button>
+      <button class="num-btn" onclick="inputNum('1')">1</button>
+      <button class="num-btn" onclick="inputNum('2')">2</button>
+      <button class="num-btn" onclick="inputNum('3')">3</button>
+      <button class="num-btn" onclick="inputNum('0')">0</button>
+      <button class="num-btn dot-btn" onclick="inputNum('-')">−</button>
+    </div>
+
+    <div class="action-row">
+      <button class="action-btn clear-btn" onclick="clearInput()">CLR</button>
+      <button class="action-btn confirm-btn" onclick="confirmAnswer()">✓ 決定</button>
+      <button class="action-btn pass-btn" id="passBtn" onclick="passQuestion()">PASS</button>
+    </div>
+    <div class="pass-used-badge" id="passUsedBadge" style="display:none">パス使用済み</div>
+  </div>
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div id="successScreen" class="screen">
+  <div class="particles" id="successParticles"></div>
+  <div class="success-content">
+    <span class="success-icon">🎉</span>
+    <div class="success-title">爆弾解除成功！</div>
+    <div style="color:var(--text2);font-size:14px;letter-spacing:0.1em;margin-top:8px;">DEFUSED!</div>
+    <div class="success-stats">
+      <div class="stat-box">
+        <span class="stat-val" id="successTime">--</span>
+        <div class="stat-lbl">残り時間</div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-val" id="successQ">--</span>
+        <div class="stat-lbl">全問正解</div>
+      </div>
+    </div>
+    <button class="restart-btn" onclick="restartGame()">🔄 もう一度</button>
+  </div>
+</div>
+
+<!-- FAIL SCREEN -->
+<div id="failScreen" class="screen">
+  <div class="particles" id="failParticles"></div>
+  <div class="fail-content">
+    <span class="fail-icon">💥</span>
+    <div class="fail-title">BOOM!</div>
+    <div class="fail-sub">爆弾が爆発してしまった…</div>
+    <button class="restart-btn" onclick="restartGame()">🔄 リトライ</button>
+  </div>
+</div>
+
+<!-- FEEDBACK OVERLAY -->
+<div class="feedback-overlay" id="feedbackOverlay">
+  <div class="feedback-box">
+    <span class="feedback-icon" id="feedbackIcon">✅</span>
+    <div class="feedback-msg" id="feedbackMsg">正解！</div>
+  </div>
+</div>
+
+<script>
+// ===== QUESTION DATABASE =====
+const questionDB = {
+  equations: {
+    1: [
+      { q: "x + 3 = 7 のとき x = 〇", a: "4" },
+      { q: "x − 5 = 2 のとき x = 〇", a: "7" },
+      { q: "2x = 8 のとき x = 〇", a: "4" },
+      { q: "x + 〇 = 10 のとき 〇 = 6", a: "6" },
+      { q: "3x = 12 のとき x = 〇", a: "4" },
+      { q: "x − 2 = 5 のとき x = 〇", a: "7" },
+      { q: "x + 8 = 15 のとき x = 〇", a: "7" },
+      { q: "4x = 20 のとき x = 〇", a: "5" },
+      { q: "x − 9 = 0 のとき x = 〇", a: "9" },
+      { q: "5x = 35 のとき x = 〇", a: "7" },
+      { q: "x + 6 = 13 のとき x = 〇", a: "7" },
+      { q: "x ÷ 3 = 4 のとき x = 〇", a: "12" },
+      { q: "2x = 14 のとき x = 〇", a: "7" },
+      { q: "x − 4 = 10 のとき x = 〇", a: "14" },
+      { q: "6x = 24 のとき x = 〇", a: "4" },
+      { q: "x + 11 = 20 のとき x = 〇", a: "9" },
+      { q: "3x = 21 のとき x = 〇", a: "7" },
+      { q: "x − 7 = 8 のとき x = 〇", a: "15" },
+      { q: "x ÷ 5 = 3 のとき x = 〇", a: "15" },
+      { q: "7x = 49 のとき x = 〇", a: "7" },
+      { q: "x + 4 = 12 のとき x = 〇", a: "8" },
+      { q: "x − 3 = 11 のとき x = 〇", a: "14" },
+      { q: "9x = 45 のとき x = 〇", a: "5" },
+      { q: "x + 7 = 16 のとき x = 〇", a: "9" },
+      { q: "x ÷ 4 = 5 のとき x = 〇", a: "20" },
+    ],
+    2: [
+      { q: "(x+2)(x+3) = x² + 〇x + 6", a: "5" },
+      { q: "(x+1)(x+4) = x² + 5x + 〇", a: "4" },
+      { q: "x² − 9 = (x+3)(x−〇)", a: "3" },
+      { q: "2x + 3 = 11 のとき x = 〇", a: "4" },
+      { q: "(x−2)² = x² − 4x + 〇", a: "4" },
+      { q: "x² + 6x + 〇 = (x+3)²", a: "9" },
+      { q: "(x+5)(x−5) = x² − 〇", a: "25" },
+      { q: "3x − 4 = 14 のとき x = 〇", a: "6" },
+      { q: "(x+4)² = x² + 8x + 〇", a: "16" },
+      { q: "x² − 16 = (x+4)(x−〇)", a: "4" },
+      { q: "2x + 7 = 19 のとき x = 〇", a: "6" },
+      { q: "(x+1)(x+6) = x² + 7x + 〇", a: "6" },
+      { q: "(x−3)² = x² − 6x + 〇", a: "9" },
+      { q: "4x − 5 = 11 のとき x = 〇", a: "4" },
+      { q: "x² + 10x + 25 = (x + 〇)²", a: "5" },
+      { q: "(x+2)(x−2) = x² − 〇", a: "4" },
+      { q: "5x − 3 = 22 のとき x = 〇", a: "5" },
+      { q: "(x+3)(x+4) = x² + 7x + 〇", a: "12" },
+      { q: "x² − 25 = (x+5)(x−〇)", a: "5" },
+      { q: "3x + 6 = 24 のとき x = 〇", a: "6" },
+      { q: "(x−1)(x+5) = x² + 4x − 〇", a: "5" },
+      { q: "(x+6)² = x² + 12x + 〇", a: "36" },
+      { q: "2x − 8 = 6 のとき x = 〇", a: "7" },
+      { q: "(x+2)(x+8) = x² + 10x + 〇", a: "16" },
+      { q: "x² + 4x + 〇 = (x+2)²", a: "4" },
+    ],
+    3: [
+      { q: "x² − 5x + 6 = 0 の解は x = 2, 〇", a: "3" },
+      { q: "x² + x − 6 = 0 の解は x = 2, −〇", a: "3" },
+      { q: "(2x−1)(x+3) を展開すると 2x² + 〇x − 3", a: "5" },
+      { q: "x² − 4 = (x+2)(x−〇)", a: "2" },
+      { q: "3x − 7 = x + 5 のとき x = 〇", a: "6" },
+      { q: "x² − 7x + 10 = 0 の解は x = 2, 〇", a: "5" },
+      { q: "x² + 3x − 4 = 0 の正の解は x = 〇", a: "1" },
+      { q: "(3x+2)(x−4) = 3x² − 〇x − 8", a: "10" },
+      { q: "x² − 9x + 20 = 0 の解は x = 4, 〇", a: "5" },
+      { q: "4x − 3 = 2x + 9 のとき x = 〇", a: "6" },
+      { q: "x² − 8x + 15 = 0 の解は x = 3, 〇", a: "5" },
+      { q: "(x+2)(x−7) = x² − 5x − 〇", a: "14" },
+      { q: "x² + 2x − 15 = 0 の正の解は x = 〇", a: "3" },
+      { q: "5x + 2 = 3x + 10 のとき x = 〇", a: "4" },
+      { q: "x² − 11x + 30 = 0 の解は x = 5, 〇", a: "6" },
+      { q: "(2x+3)(x−1) = 2x² + 〇x − 3", a: "1" },
+      { q: "x² + 5x + 6 = 0 の解は x = −2, −〇", a: "3" },
+      { q: "2x + 5 = x + 12 のとき x = 〇", a: "7" },
+      { q: "x² − 6x + 8 = 0 の解は x = 2, 〇", a: "4" },
+      { q: "(x−4)(x−5) = x² − 9x + 〇", a: "20" },
+      { q: "x² − 10x + 24 = 0 の解は x = 4, 〇", a: "6" },
+      { q: "3x − 5 = x + 9 のとき x = 〇", a: "7" },
+      { q: "x² + 7x + 12 = 0 の解は x = −3, −〇", a: "4" },
+      { q: "(x+1)(x−8) = x² − 7x − 〇", a: "8" },
+      { q: "x² − 3x − 18 = 0 の正の解は x = 〇", a: "6" },
+    ],
+    4: [
+      { q: "x² − 3x − 10 = 0 の正の解は x = 〇", a: "5" },
+      { q: "2x² + 5x − 3 = 0 の解は x = 1/2, −〇", a: "3" },
+      { q: "(x−3)(x+5) = x² + 〇x − 15", a: "2" },
+      { q: "x² + 4x − 〇 = 0 の解が x = 2", a: "12" },
+      { q: "x² − 6x + 〇 = 0 が重解をもつ", a: "9" },
+      { q: "3x² − 12x = 0 の解は x = 0, 〇", a: "4" },
+      { q: "x² − 5x + 〇 = 0 が重解をもつ", a: "6" },
+      { q: "2x² − 7x + 3 = 0 の小さい解は x = 〇", a: "0" },
+      { q: "x² + 〇x + 16 = 0 が重解 → 〇 = 8", a: "8" },
+      { q: "3x² − 27 = 0 の正の解は x = 〇", a: "3" },
+      { q: "x² − 8x + 〇 = 0 が重解をもつ", a: "16" },
+      { q: "x² + x − 20 = 0 の正の解は x = 〇", a: "4" },
+      { q: "2x² − 18 = 0 の正の解は x = 〇", a: "3" },
+      { q: "x(x−6) = 0 の正の解は x = 〇", a: "6" },
+      { q: "x² − 〇x + 36 = 0 が重解 → 〇 = 12", a: "12" },
+      { q: "3x² − 75 = 0 の正の解は x = 〇", a: "5" },
+      { q: "x² − 12x + 35 = 0 の大きい解は x = 〇", a: "7" },
+      { q: "x² + 2x − 〇 = 0 の解が x = 3", a: "15" },
+      { q: "4x² − 36 = 0 の正の解は x = 〇", a: "3" },
+      { q: "x² − 14x + 〇 = 0 が重解をもつ", a: "49" },
+      { q: "x² − 9x + 〇 = 0 の解が x = 4", a: "20" },
+      { q: "2x² − 50 = 0 の正の解は x = 〇", a: "5" },
+      { q: "x² − 〇x + 25 = 0 が重解 → 〇 = 10", a: "10" },
+      { q: "x² + 6x − 〇 = 0 の解が x = 3", a: "27" },
+      { q: "5x² − 20 = 0 の正の解は x = 〇", a: "2" },
+    ],
+  },
+  functions: {
+    1: [
+      { q: "y = 2x のとき x=3 なら y = 〇", a: "6" },
+      { q: "y = x + 4 のとき x=2 なら y = 〇", a: "6" },
+      { q: "y = 3x のとき x=4 なら y = 〇", a: "12" },
+      { q: "y = x − 1 のとき x=5 なら y = 〇", a: "4" },
+      { q: "y = 2x + 1 のとき x=0 なら y = 〇", a: "1" },
+      { q: "y = 4x のとき x=5 なら y = 〇", a: "20" },
+      { q: "y = x + 7 のとき x=3 なら y = 〇", a: "10" },
+      { q: "y = 5x のとき x=3 なら y = 〇", a: "15" },
+      { q: "y = x − 3 のとき x=8 なら y = 〇", a: "5" },
+      { q: "y = 6x のとき x=2 なら y = 〇", a: "12" },
+      { q: "y = x + 9 のとき x=1 なら y = 〇", a: "10" },
+      { q: "y = 3x のとき x=7 なら y = 〇", a: "21" },
+      { q: "y = x − 5 のとき x=9 なら y = 〇", a: "4" },
+      { q: "y = 2x のとき x=8 なら y = 〇", a: "16" },
+      { q: "y = x + 3 のとき x=6 なら y = 〇", a: "9" },
+      { q: "y = 7x のとき x=3 なら y = 〇", a: "21" },
+      { q: "y = x − 2 のとき x=10 なら y = 〇", a: "8" },
+      { q: "y = 4x のとき x=4 なら y = 〇", a: "16" },
+      { q: "y = x + 6 のとき x=4 なら y = 〇", a: "10" },
+      { q: "y = 2x − 3 のとき x=4 なら y = 〇", a: "5" },
+      { q: "y = 3x + 1 のとき x=2 なら y = 〇", a: "7" },
+      { q: "y = x + 8 のとき x=5 なら y = 〇", a: "13" },
+      { q: "y = 5x のとき x=4 なら y = 〇", a: "20" },
+      { q: "y = x − 4 のとき x=7 なら y = 〇", a: "3" },
+      { q: "y = 2x + 3 のとき x=1 なら y = 〇", a: "5" },
+    ],
+    2: [
+      { q: "y = 2x + 〇 が点(1,5)を通る", a: "3" },
+      { q: "y = 3x − 2 のとき x=3 なら y = 〇", a: "7" },
+      { q: "傾き2, y切片3 の直線 y = 2x + 〇", a: "3" },
+      { q: "y = x² のとき x=3 なら y = 〇", a: "9" },
+      { q: "y = −x + 〇 が点(2,1)を通る", a: "3" },
+      { q: "y = 3x + 〇 が点(2,8)を通る", a: "2" },
+      { q: "y = 4x − 〇 が点(3,10)を通る", a: "2" },
+      { q: "y = x² のとき x=4 なら y = 〇", a: "16" },
+      { q: "傾き3, y切片−2 の直線 y = 3x − 〇", a: "2" },
+      { q: "y = −2x + 〇 が点(1,4)を通る", a: "6" },
+      { q: "y = 2x² のとき x=3 なら y = 〇", a: "18" },
+      { q: "y = 5x + 〇 が点(1,3)を通る", a: "-2" },
+      { q: "傾き−1, y切片4 の直線 y = −x + 〇", a: "4" },
+      { q: "y = x² のとき x=5 なら y = 〇", a: "25" },
+      { q: "y = 2x + 〇 が点(3,9)を通る", a: "3" },
+      { q: "y = 3x − 〇 が点(4,9)を通る", a: "3" },
+      { q: "y = −x² のとき x=2 なら y = 〇", a: "-4" },
+      { q: "傾き4, y切片1 の直線 y = 4x + 〇", a: "1" },
+      { q: "y = x + 〇 が点(5,8)を通る", a: "3" },
+      { q: "y = 2x² のとき x=2 なら y = 〇", a: "8" },
+      { q: "y = 6x − 〇 が点(2,8)を通る", a: "4" },
+      { q: "傾き−2, y切片5 の直線 y = −2x + 〇", a: "5" },
+      { q: "y = x² のとき x=6 なら y = 〇", a: "36" },
+      { q: "y = 4x + 〇 が点(2,10)を通る", a: "2" },
+      { q: "y = −3x + 〇 が点(1,4)を通る", a: "7" },
+    ],
+    3: [
+      { q: "y = x² + 2x の頂点の x 座標は −〇", a: "1" },
+      { q: "y = 2x² のとき x=−2 なら y = 〇", a: "8" },
+      { q: "y = x² − 4 の x切片は ±〇", a: "2" },
+      { q: "y = (x−2)² の頂点の y 座標は 〇", a: "0" },
+      { q: "y = x² − 6x + 〇 = (x−3)²", a: "9" },
+      { q: "y = x² + 4x の頂点の x 座標は −〇", a: "2" },
+      { q: "y = x² − 9 の x切片は ±〇", a: "3" },
+      { q: "y = (x+3)² の頂点の x 座標は −〇", a: "3" },
+      { q: "y = x² − 8x + 〇 = (x−4)²", a: "16" },
+      { q: "y = 3x² のとき x=−3 なら y = 〇", a: "27" },
+      { q: "y = x² + 6x の頂点の x 座標は −〇", a: "3" },
+      { q: "y = x² − 16 の x切片は ±〇", a: "4" },
+      { q: "y = (x−5)² の頂点の x 座標は 〇", a: "5" },
+      { q: "y = x² − 10x + 〇 = (x−5)²", a: "25" },
+      { q: "y = 2x² のとき x=−4 なら y = 〇", a: "32" },
+      { q: "y = x² + 8x の頂点の x 座標は −〇", a: "4" },
+      { q: "y = x² − 25 の x切片は ±〇", a: "5" },
+      { q: "y = (x+1)² の頂点の y 座標は 〇", a: "0" },
+      { q: "y = x² − 12x + 〇 = (x−6)²", a: "36" },
+      { q: "y = 4x² のとき x=−2 なら y = 〇", a: "16" },
+      { q: "y = x² + 10x の頂点の x 座標は −〇", a: "5" },
+      { q: "y = x² − 1 の x切片は ±〇", a: "1" },
+      { q: "y = (x−4)² の頂点の x 座標は 〇", a: "4" },
+      { q: "y = x² − 4x + 〇 = (x−2)²", a: "4" },
+      { q: "y = x² のとき x=−5 なら y = 〇", a: "25" },
+    ],
+    4: [
+      { q: "y = x² − 6x + 5 の最小値は −〇", a: "4" },
+      { q: "y = −2x² + 8x の最大値は 〇", a: "8" },
+      { q: "y = 2x² − 4x + 〇 の頂点が (1, −3)", a: "-1" },
+      { q: "y = x² − 4x + 3 = 0 の解は x = 1, 〇", a: "3" },
+      { q: "y = x² + 〇x + 9 が x軸に接するとき", a: "6" },
+      { q: "2直線 y=2x+1, y=〇x−3 が平行になる係数", a: "2" },
+      { q: "y = x² − 8x + 7 の最小値は −〇", a: "9" },
+      { q: "y = −x² + 6x の最大値は 〇", a: "9" },
+      { q: "y = x² − 10x + 〇 の最小値が −4", a: "21" },
+      { q: "y = x² + 〇x + 4 が x軸に接するとき", a: "4" },
+      { q: "y = x² − 2x − 8 = 0 の正の解は x = 〇", a: "4" },
+      { q: "y = −3x² + 12x の最大値は 〇", a: "12" },
+      { q: "y = x² − 12x + 11 の最小値は −〇", a: "25" },
+      { q: "2直線 y=3x+2, y=〇x−1 が平行になる係数", a: "3" },
+      { q: "y = x² + 〇x + 16 が x軸に接するとき", a: "8" },
+      { q: "y = x² − 4x − 5 = 0 の正の解は x = 〇", a: "5" },
+      { q: "y = −2x² + 12x の最大値は 〇", a: "18" },
+      { q: "y = x² − 14x + 〇 の最小値が −4", a: "45" },
+      { q: "y = x² + 〇x + 25 が x軸に接するとき", a: "10" },
+      { q: "y = x² − 6x − 7 = 0 の正の解は x = 〇", a: "7" },
+      { q: "y = −x² + 10x の最大値は 〇", a: "25" },
+      { q: "y = x² − 16x + 〇 の最小値が −9", a: "55" },
+      { q: "2直線 y=5x−1, y=〇x+3 が平行になる係数", a: "5" },
+      { q: "y = x² + 〇x + 36 が x軸に接するとき", a: "12" },
+      { q: "y = x² − 8x − 9 = 0 の正の解は x = 〇", a: "9" },
+    ],
+  },
+  geometry: {
+    1: [
+      { q: "sin 30° = 〇 / 2", a: "1" },
+      { q: "cos 60° = 〇 / 2", a: "1" },
+      { q: "tan 45° = 〇", a: "1" },
+      { q: "sin 90° = 〇", a: "1" },
+      { q: "cos 0° = 〇", a: "1" },
+      { q: "直角三角形: 斜辺5, 底辺3, 高さ = 〇", a: "4" },
+      { q: "sin 0° = 〇", a: "0" },
+      { q: "cos 90° = 〇", a: "0" },
+      { q: "tan 0° = 〇", a: "0" },
+      { q: "直角三角形: 底辺3, 高さ4 の斜辺は 〇", a: "5" },
+      { q: "正三角形の内角は 〇°", a: "60" },
+      { q: "直角三角形の直角は 〇°", a: "90" },
+      { q: "三角形の内角の和は 〇°", a: "180" },
+      { q: "sin 45° = 〇 / √2（分子）", a: "1" },
+      { q: "cos 45° = 〇 / √2（分子）", a: "1" },
+      { q: "底辺4, 高さ3 の三角形の面積は 〇", a: "6" },
+      { q: "底辺6, 高さ2 の三角形の面積は 〇", a: "6" },
+      { q: "1辺2の正方形の面積は 〇", a: "4" },
+      { q: "半径1の円の面積は 〇π", a: "1" },
+      { q: "直角三角形: 底辺6, 高さ8 の斜辺は 〇", a: "10" },
+      { q: "四角形の内角の和は 〇°", a: "360" },
+      { q: "1辺3の正方形の面積は 〇", a: "9" },
+      { q: "半径2の円の面積は 〇π", a: "4" },
+      { q: "底辺8, 高さ3 の三角形の面積は 〇", a: "12" },
+      { q: "直角三角形: 底辺5, 高さ12 の斜辺は 〇", a: "13" },
+    ],
+    2: [
+      { q: "sin 60° = √3 / 〇", a: "2" },
+      { q: "cos 30° = √3 / 〇", a: "2" },
+      { q: "底辺6, 高さ4 の三角形の面積は 〇", a: "12" },
+      { q: "半径3の円の面積は 〇π", a: "9" },
+      { q: "tan 60° = √〇", a: "3" },
+      { q: "半径4の円の面積は 〇π", a: "16" },
+      { q: "底辺10, 高さ6 の三角形の面積は 〇", a: "30" },
+      { q: "半径2の円の周囲は 〇π", a: "4" },
+      { q: "1辺5の正方形の面積は 〇", a: "25" },
+      { q: "tan 30° = 1 / √〇", a: "3" },
+      { q: "半径5の円の面積は 〇π", a: "25" },
+      { q: "底辺12, 高さ5 の三角形の面積は 〇", a: "30" },
+      { q: "半径3の円の周囲は 〇π", a: "6" },
+      { q: "1辺4の正方形の面積は 〇", a: "16" },
+      { q: "sin²30° + cos²30° = 〇", a: "1" },
+      { q: "半径6の円の面積は 〇π", a: "36" },
+      { q: "底辺14, 高さ4 の三角形の面積は 〇", a: "28" },
+      { q: "半径4の円の周囲は 〇π", a: "8" },
+      { q: "1辺6の正方形の面積は 〇", a: "36" },
+      { q: "直角三角形: 斜辺10, 底辺6, 高さ = 〇", a: "8" },
+      { q: "半径7の円の面積は 〇π", a: "49" },
+      { q: "底辺16, 高さ3 の三角形の面積は 〇", a: "24" },
+      { q: "半径5の円の周囲は 〇π", a: "10" },
+      { q: "1辺7の正方形の面積は 〇", a: "49" },
+      { q: "直角三角形: 斜辺13, 底辺5, 高さ = 〇", a: "12" },
+    ],
+    3: [
+      { q: "底辺8, 高さ5 の三角形の面積は 〇", a: "20" },
+      { q: "半径5の円の周囲は 〇π", a: "10" },
+      { q: "30°, 60°, 90° 三角形で斜辺10 なら短辺は 〇", a: "5" },
+      { q: "正方形の辺が3なら面積は 〇", a: "9" },
+      { q: "底辺9, 高さ6 の三角形の面積は 〇", a: "27" },
+      { q: "半径6の円の周囲は 〇π", a: "12" },
+      { q: "30°, 60°, 90° 三角形で斜辺8 なら短辺は 〇", a: "4" },
+      { q: "正方形の辺が5なら面積は 〇", a: "25" },
+      { q: "底辺10, 高さ7 の三角形の面積は 〇", a: "35" },
+      { q: "半径7の円の周囲は 〇π", a: "14" },
+      { q: "30°, 60°, 90° 三角形で斜辺6 なら短辺は 〇", a: "3" },
+      { q: "正方形の辺が7なら面積は 〇", a: "49" },
+      { q: "底辺12, 高さ8 の三角形の面積は 〇", a: "48" },
+      { q: "半径8の円の周囲は 〇π", a: "16" },
+      { q: "45°, 45°, 90° 三角形で斜辺√2 なら直角辺は 〇", a: "1" },
+      { q: "正方形の辺が8なら面積は 〇", a: "64" },
+      { q: "底辺15, 高さ4 の三角形の面積は 〇", a: "30" },
+      { q: "半径9の円の周囲は 〇π", a: "18" },
+      { q: "30°, 60°, 90° 三角形で斜辺12 なら短辺は 〇", a: "6" },
+      { q: "正方形の辺が9なら面積は 〇", a: "81" },
+      { q: "底辺11, 高さ6 の三角形の面積は 〇", a: "33" },
+      { q: "半径10の円の周囲は 〇π", a: "20" },
+      { q: "45°, 45°, 90° 三角形で斜辺2√2 なら直角辺は 〇", a: "2" },
+      { q: "正方形の辺が10なら面積は 〇", a: "100" },
+      { q: "底辺20, 高さ6 の三角形の面積は 〇", a: "60" },
+    ],
+    4: [
+      { q: "2辺が5, 12 の直角三角形の斜辺は 〇", a: "13" },
+      { q: "AB=6, BC=8, ∠B=90° の面積は 〇", a: "24" },
+      { q: "sin²60° + cos²60° = 〇", a: "1" },
+      { q: "余弦定理: b=3,c=4,A=60° なら a²=〇", a: "13" },
+      { q: "正弦定理: R=5, sinA=1/2 なら a=〇", a: "5" },
+      { q: "底面半径3, 高さ4 の円錐の体積は 〇π", a: "12" },
+      { q: "2辺が8, 15 の直角三角形の斜辺は 〇", a: "17" },
+      { q: "余弦定理: b=5,c=5,A=60° なら a²=〇", a: "25" },
+      { q: "正弦定理: R=6, sinA=1/2 なら a=〇", a: "6" },
+      { q: "底面半径2, 高さ3 の円錐の体積は 〇π", a: "4" },
+      { q: "2辺が6, 8 の直角三角形の斜辺は 〇", a: "10" },
+      { q: "余弦定理: b=4,c=6,A=60° なら a²=〇", a: "28" },
+      { q: "正弦定理: R=4, sinA=1/2 なら a=〇", a: "4" },
+      { q: "底面半径4, 高さ3 の円錐の体積は 〇π", a: "16" },
+      { q: "sin²45° + cos²45° = 〇", a: "1" },
+      { q: "2辺が9, 40 の直角三角形の斜辺は 〇", a: "41" },
+      { q: "余弦定理: b=6,c=6,A=60° なら a²=〇", a: "36" },
+      { q: "正弦定理: R=3, sinA=1/2 なら a=〇", a: "3" },
+      { q: "底面半径5, 高さ6 の円錐の体積は 〇π", a: "50" },
+      { q: "sin²30° + cos²30° = 〇", a: "1" },
+      { q: "2辺が7, 24 の直角三角形の斜辺は 〇", a: "25" },
+      { q: "余弦定理: b=2,c=3,A=60° なら a²=〇", a: "7" },
+      { q: "正弦定理: R=10, sinA=1/2 なら a=〇", a: "10" },
+      { q: "底面半径3, 高さ9 の円錐の体積は 〇π", a: "27" },
+      { q: "1+tan²θ = 〇 / cos²θ（分子）", a: "1" },
+    ],
+  },
+  probability: {
+    1: [
+      { q: "サイコロで偶数が出る確率は 〇 / 6", a: "3" },
+      { q: "1〜6のサイコロで3以下は 〇通り", a: "3" },
+      { q: "コインを投げて表が出る確率は 1 / 〇", a: "2" },
+      { q: "1, 2, 3, 4, 5 の平均は 〇", a: "3" },
+      { q: "1, 3, 5 の合計は 〇", a: "9" },
+      { q: "サイコロで奇数が出る確率は 〇 / 6", a: "3" },
+      { q: "1, 2, 3 の平均は 〇", a: "2" },
+      { q: "2, 4, 6, 8 の合計は 〇", a: "20" },
+      { q: "コインを2回投げて表2回の確率は 1 / 〇", a: "4" },
+      { q: "1〜6のサイコロで6が出る確率は 1 / 〇", a: "6" },
+      { q: "2, 4, 6 の平均は 〇", a: "4" },
+      { q: "1, 2, 3, 4 の合計は 〇", a: "10" },
+      { q: "サイコロで4以上が出る確率は 〇 / 6", a: "3" },
+      { q: "1, 1, 1, 3 の平均は 〇", a: "1" },
+      { q: "3, 5, 7 の平均は 〇", a: "5" },
+      { q: "1〜5 の数の中で偶数は 〇個", a: "2" },
+      { q: "サイコロで2の倍数は 〇通り", a: "3" },
+      { q: "5, 10, 15 の平均は 〇", a: "10" },
+      { q: "1, 2, 3, 4, 5, 6 の合計は 〇", a: "21" },
+      { q: "コインを3回投げて全部表は 1 / 〇通り", a: "8" },
+      { q: "1〜10 の整数で奇数は 〇個", a: "5" },
+      { q: "4, 6, 8 の平均は 〇", a: "6" },
+      { q: "2, 2, 4 の平均は 〇", a: "2" },
+      { q: "サイコロで3の倍数は 〇通り", a: "2" },
+      { q: "1, 3, 5, 7 の平均は 〇", a: "4" },
+    ],
+    2: [
+      { q: "4枚のカードから2枚選ぶ組合せは 〇通り", a: "6" },
+      { q: "2, 4, 6, 8 の平均は 〇", a: "5" },
+      { q: "サイコロで1が出る確率は 1 / 〇", a: "6" },
+      { q: "5人から2人選ぶ組合せは 〇通り", a: "10" },
+      { q: "3枚のコイン: すべて表の確率は 1 / 〇", a: "8" },
+      { q: "3枚のカードから2枚選ぶ組合せは 〇通り", a: "3" },
+      { q: "1, 3, 5, 7, 9 の平均は 〇", a: "5" },
+      { q: "4人から2人選ぶ組合せは 〇通り", a: "6" },
+      { q: "2枚のコインで1枚表の確率は 〇 / 4", a: "2" },
+      { q: "1〜4 から1つ選んで偶数の確率は 〇 / 4", a: "2" },
+      { q: "6人から2人選ぶ組合せは 〇通り", a: "15" },
+      { q: "2, 4, 6, 8, 10 の平均は 〇", a: "6" },
+      { q: "5枚のカードから2枚選ぶ組合せは 〇通り", a: "10" },
+      { q: "3枚のコインで2枚表の組合せは 〇通り", a: "3" },
+      { q: "1〜6 から1つ選んで3以下の確率は 〇 / 6", a: "3" },
+      { q: "7人から2人選ぶ組合せは 〇通り", a: "21" },
+      { q: "1, 2, 3, 4, 5, 6, 7 の平均は 〇", a: "4" },
+      { q: "6枚のカードから2枚選ぶ組合せは 〇通り", a: "15" },
+      { q: "3枚のコインで少なくとも1枚表の確率は 〇 / 8", a: "7" },
+      { q: "1〜8 から1つ選んで偶数の確率は 〇 / 8", a: "4" },
+      { q: "8人から2人選ぶ組合せは 〇通り", a: "28" },
+      { q: "10, 20, 30, 40 の平均は 〇", a: "25" },
+      { q: "7枚のカードから2枚選ぶ組合せは 〇通り", a: "21" },
+      { q: "2枚のコインで2枚とも表の確率は 1 / 〇", a: "4" },
+      { q: "1〜10 から1つ選んで5以下の確率は 〇 / 10", a: "5" },
+    ],
+    3: [
+      { q: "1〜10 から奇数を引く確率は 〇 / 10", a: "5" },
+      { q: "3, 5, 7, 9 の中央値は 〇", a: "6" },
+      { q: "5人の順列は 〇通り（5!）", a: "120" },
+      { q: "2個サイコロの和が7になる確率は 〇 / 36", a: "6" },
+      { q: "4人から3人選ぶ組合せは 〇通り", a: "4" },
+      { q: "1, 2, 4, 8, 16 の中央値は 〇", a: "4" },
+      { q: "4人の順列は 〇通り（4!）", a: "24" },
+      { q: "2個サイコロの和が2になる確率は 1 / 〇", a: "36" },
+      { q: "5人から3人選ぶ組合せは 〇通り", a: "10" },
+      { q: "2, 3, 5, 7, 11 の中央値は 〇", a: "5" },
+      { q: "3人の順列は 〇通り（3!）", a: "6" },
+      { q: "2個サイコロの和が12になる確率は 1 / 〇", a: "36" },
+      { q: "6人から3人選ぶ組合せは 〇通り", a: "20" },
+      { q: "1, 3, 5, 7, 9, 11 の中央値は 〇", a: "6" },
+      { q: "2個サイコロの和が6になる確率は 〇 / 36", a: "5" },
+      { q: "7人から3人選ぶ組合せは 〇通り", a: "35" },
+      { q: "2, 4, 6, 8, 10 の中央値は 〇", a: "6" },
+      { q: "6人の順列は 〇通り（6!）", a: "720" },
+      { q: "2個サイコロの和が8になる確率は 〇 / 36", a: "5" },
+      { q: "8人から3人選ぶ組合せは 〇通り", a: "56" },
+      { q: "1, 2, 3, 100 の中央値は 〇", a: "2" },
+      { q: "2個サイコロの和が9になる確率は 〇 / 36", a: "4" },
+      { q: "9人から3人選ぶ組合せは 〇通り", a: "84" },
+      { q: "1, 2, 3, 4, 5, 100 の中央値は 〇", a: "3" },
+      { q: "2個サイコロの和が10になる確率は 〇 / 36", a: "3" },
+    ],
+    4: [
+      { q: "6枚から3枚選ぶ組合せ ₆C₃ = 〇通り", a: "20" },
+      { q: "赤3白2の袋から2枚引く: 両方赤の確率は 3/〇", a: "10" },
+      { q: "1〜6のサイコロ2個で積が12になる組合せは 〇通り", a: "4" },
+      { q: "5人を一列に並べる順列は 〇通り", a: "120" },
+      { q: "3, 5, 7, 8, 2 のデータの分散は 〇 （平均5）", a: "4" },
+      { q: "反復試行: コイン4回で表3回の確率は 〇/16", a: "4" },
+      { q: "10人から3人選ぶ組合せ ₁₀C₃ = 〇通り", a: "120" },
+      { q: "赤4白3の袋から2枚引く: 両方赤の確率は 6/〇", a: "21" },
+      { q: "1〜6のサイコロ2個で積が6になる組合せは 〇通り", a: "4" },
+      { q: "4人を一列に並べる順列は 〇通り", a: "24" },
+      { q: "1, 2, 3, 4, 5 のデータの分散は 〇", a: "2" },
+      { q: "反復試行: コイン3回で表2回の確率は 〇/8", a: "3" },
+      { q: "8人から4人選ぶ組合せ ₈C₄ = 〇通り", a: "70" },
+      { q: "1〜6のサイコロ2個で積が4になる組合せは 〇通り", a: "3" },
+      { q: "6人を一列に並べる順列は 〇通り", a: "720" },
+      { q: "2, 4, 6, 8, 10 のデータの分散は 〇", a: "8" },
+      { q: "反復試行: サイコロ3回で1が1回の確率は 〇/216", a: "75" },
+      { q: "7人から4人選ぶ組合せ ₇C₄ = 〇通り", a: "35" },
+      { q: "1〜6のサイコロ2個で積が9になる組合せは 〇通り", a: "1" },
+      { q: "3人を一列に並べる順列は 〇通り", a: "6" },
+      { q: "1, 1, 2, 3, 3 のデータの分散は 〇", a: "0" },
+      { q: "反復試行: コイン5回で表4回の確率は 〇/32", a: "5" },
+      { q: "9人から4人選ぶ組合せ ₉C₄ = 〇通り", a: "126" },
+      { q: "1〜6のサイコロ2個で積が36になる組合せは 〇通り", a: "1" },
+      { q: "7人を一列に並べる順列は 〇通り", a: "5040" },
+    ],
+  },
+  vectors: {
+    1: [
+      { q: "2, 4, 6, 8, 〇 （次の項）", a: "10" },
+      { q: "1, 3, 5, 7, 〇 （次の項）", a: "9" },
+      { q: "5, 10, 15, 〇 （次の項）", a: "20" },
+      { q: "3, 6, 9, 12, 〇 （次の項）", a: "15" },
+      { q: "2, 5, 8, 11, 〇 （公差3の数列）", a: "14" },
+      { q: "10, 20, 30, 40, 〇 （次の項）", a: "50" },
+      { q: "1, 4, 7, 10, 〇 （公差3）", a: "13" },
+      { q: "4, 8, 12, 16, 〇 （公差4）", a: "20" },
+      { q: "6, 12, 18, 24, 〇 （公差6）", a: "30" },
+      { q: "3, 7, 11, 15, 〇 （公差4）", a: "19" },
+      { q: "5, 8, 11, 14, 〇 （公差3）", a: "17" },
+      { q: "2, 6, 10, 14, 〇 （公差4）", a: "18" },
+      { q: "1, 6, 11, 16, 〇 （公差5）", a: "21" },
+      { q: "7, 14, 21, 28, 〇 （公差7）", a: "35" },
+      { q: "4, 6, 8, 10, 〇 （公差2）", a: "12" },
+      { q: "9, 18, 27, 36, 〇 （公差9）", a: "45" },
+      { q: "3, 8, 13, 18, 〇 （公差5）", a: "23" },
+      { q: "2, 4, 6, 8, 10, 〇 （公差2）", a: "12" },
+      { q: "5, 9, 13, 17, 〇 （公差4）", a: "21" },
+      { q: "1, 5, 9, 13, 〇 （公差4）", a: "17" },
+      { q: "6, 11, 16, 21, 〇 （公差5）", a: "26" },
+      { q: "8, 16, 24, 32, 〇 （公差8）", a: "40" },
+      { q: "2, 7, 12, 17, 〇 （公差5）", a: "22" },
+      { q: "4, 10, 16, 22, 〇 （公差6）", a: "28" },
+      { q: "3, 9, 15, 21, 〇 （公差6）", a: "27" },
+    ],
+    2: [
+      { q: "3, 6, 12, 〇 （公比2の等比数列）", a: "24" },
+      { q: "初項2, 公差4 の第4項は 〇", a: "14" },
+      { q: "1, 2, 4, 8, 〇 （次の項）", a: "16" },
+      { q: "ベクトル (3, 〇) + (1, 2) = (4, 5)", a: "3" },
+      { q: "初項1, 公差3 の第5項は 〇", a: "13" },
+      { q: "2, 6, 18, 〇 （公比3の等比数列）", a: "54" },
+      { q: "初項3, 公差5 の第4項は 〇", a: "18" },
+      { q: "1, 3, 9, 27, 〇 （公比3）", a: "81" },
+      { q: "ベクトル (2, 〇) + (3, 4) = (5, 6)", a: "2" },
+      { q: "初項5, 公差3 の第4項は 〇", a: "14" },
+      { q: "4, 8, 16, 32, 〇 （公比2）", a: "64" },
+      { q: "初項2, 公差6 の第4項は 〇", a: "20" },
+      { q: "1, 5, 25, 125, 〇 （公比5）", a: "625" },
+      { q: "ベクトル (1, 〇) + (4, 3) = (5, 7)", a: "4" },
+      { q: "初項4, 公差4 の第5項は 〇", a: "20" },
+      { q: "5, 15, 45, 〇 （公比3）", a: "135" },
+      { q: "初項1, 公差7 の第4項は 〇", a: "22" },
+      { q: "2, 4, 8, 16, 〇 （公比2）", a: "32" },
+      { q: "ベクトル (5, 〇) + (2, 1) = (7, 4)", a: "3" },
+      { q: "初項6, 公差3 の第4項は 〇", a: "15" },
+      { q: "3, 9, 27, 81, 〇 （公比3）", a: "243" },
+      { q: "初項1, 公差5 の第5項は 〇", a: "21" },
+      { q: "2, 10, 50, 〇 （公比5）", a: "250" },
+      { q: "ベクトル (〇, 2) + (3, 5) = (8, 7)", a: "5" },
+      { q: "初項7, 公差2 の第5項は 〇", a: "15" },
+    ],
+    3: [
+      { q: "初項2, 公比3 の第4項は 〇", a: "54" },
+      { q: "数列 2,5,8,11,… の第10項は 〇", a: "29" },
+      { q: "ベクトル (2,3) + (4,〇) = (6,7)", a: "4" },
+      { q: "等差数列 3,7,11,… の公差は 〇", a: "4" },
+      { q: "初項3, 公比2 の第5項は 〇", a: "48" },
+      { q: "数列 1,4,7,10,… の第8項は 〇", a: "22" },
+      { q: "ベクトル (3,5) + (〇,2) = (8,7)", a: "5" },
+      { q: "等差数列 2,9,16,… の公差は 〇", a: "7" },
+      { q: "初項4, 公比3 の第4項は 〇", a: "108" },
+      { q: "数列 5,9,13,17,… の第6項は 〇", a: "25" },
+      { q: "ベクトル (6,4) − (2,〇) = (4,1)", a: "3" },
+      { q: "等差数列 10,7,4,… の公差は −〇", a: "3" },
+      { q: "初項1, 公比4 の第4項は 〇", a: "64" },
+      { q: "数列 3,8,13,18,… の第7項は 〇", a: "33" },
+      { q: "ベクトル (〇,6) − (3,2) = (4,4)", a: "7" },
+      { q: "等差数列 1,6,11,16,… の公差は 〇", a: "5" },
+      { q: "初項5, 公比2 の第5項は 〇", a: "80" },
+      { q: "数列 4,7,10,13,… の第9項は 〇", a: "28" },
+      { q: "ベクトル (1,3) + (〇,4) = (6,7)", a: "5" },
+      { q: "等差数列 20,15,10,… の公差は −〇", a: "5" },
+      { q: "初項2, 公比4 の第4項は 〇", a: "128" },
+      { q: "数列 6,10,14,18,… の第8項は 〇", a: "34" },
+      { q: "ベクトル (8,3) − (〇,1) = (5,2)", a: "3" },
+      { q: "等差数列 5,12,19,… の公差は 〇", a: "7" },
+      { q: "初項1, 公比5 の第4項は 〇", a: "125" },
+    ],
+    4: [
+      { q: "Σ(k=1〜10) k = 〇", a: "55" },
+      { q: "初項2, 公比3 の第5項は 〇", a: "162" },
+      { q: "等差数列の和: 初項1, 末項19, 項数10 → S=〇", a: "100" },
+      { q: "ベクトル a=(3,4) の大きさ |a|=〇", a: "5" },
+      { q: "等比数列 2,6,18,… の第6項は 〇", a: "486" },
+      { q: "Σ(k=1〜5) k² = 〇", a: "55" },
+      { q: "Σ(k=1〜4) k = 〇", a: "10" },
+      { q: "初項3, 公比3 の第5項は 〇", a: "243" },
+      { q: "等差数列の和: 初項2, 末項20, 項数10 → S=〇", a: "110" },
+      { q: "ベクトル a=(5,12) の大きさ |a|=〇", a: "13" },
+      { q: "等比数列 3,6,12,… の第6項は 〇", a: "96" },
+      { q: "Σ(k=1〜3) k² = 〇", a: "14" },
+      { q: "Σ(k=1〜6) k = 〇", a: "21" },
+      { q: "初項1, 公比4 の第5項は 〇", a: "256" },
+      { q: "等差数列の和: 初項3, 末項21, 項数10 → S=〇", a: "120" },
+      { q: "ベクトル a=(6,8) の大きさ |a|=〇", a: "10" },
+      { q: "等比数列 5,10,20,… の第5項は 〇", a: "80" },
+      { q: "Σ(k=1〜4) k² = 〇", a: "30" },
+      { q: "Σ(k=1〜8) k = 〇", a: "36" },
+      { q: "初項2, 公比2 の第8項は 〇", a: "256" },
+      { q: "等差数列の和: 初項5, 末項50, 项数10 → S=〇", a: "275" },
+      { q: "ベクトル a=(8,15) の大きさ |a|=〇", a: "17" },
+      { q: "等比数列 4,8,16,… の第6項は 〇", a: "128" },
+      { q: "Σ(k=1〜6) k² = 〇", a: "91" },
+      { q: "Σ(k=1〜9) k = 〇", a: "45" },
+    ],
+  },
+};
+
+const genreNames = {
+  equations: '式と方程式',
+  functions: '関数',
+  geometry: '図形・三角比',
+  probability: '確率・統計',
+  vectors: 'ベクトル・数列',
+  all: 'すべて',
+};
+
+const genreKeys = ['equations', 'functions', 'geometry', 'probability', 'vectors'];
+
+// ===== GAME STATE =====
+let state = {
+  players: 1,
+  totalQ: 8,
+  genre: 'all',
+  currentQ: 0,
+  currentPlayer: 0,
+  timeLeft: 100,
+  timerRunning: false,
+  timerInterval: null,
+  passUsed: false,
+  questions: [],
+  completedQ: [],
+  currentInput: '',
+  gameActive: false,
+};
+
+// ===== SETUP FUNCTIONS =====
+function setPlayers(n) {
+  state.players = n;
+  document.querySelectorAll('#playerBtns .sel-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.val) === n);
+  });
+}
+
+function setGenre(g) {
+  state.genre = g;
+  document.querySelectorAll('#genreBtns .genre-card').forEach(b => {
+    b.classList.toggle('active', b.dataset.val === g);
+  });
+}
+
+function changeCount(delta) {
+  state.totalQ = Math.max(1, Math.min(20, state.totalQ + delta));
+  document.getElementById('countDisplay').textContent = state.totalQ;
+}
+
+// ===== LEVEL DISTRIBUTION =====
+function getLevelDistribution(totalQ) {
+  const base = Math.floor(totalQ / 4);
+  const remainder = totalQ % 4;
+  const counts = [base, base, base, base];
+  const shuffleOrder = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+  for (let i = 0; i < remainder; i++) {
+    counts[shuffleOrder[i]]++;
+  }
+  const levels = [];
+  for (let lv = 0; lv < 4; lv++) {
+    for (let j = 0; j < counts[lv]; j++) {
+      levels.push(lv + 1);
+    }
+  }
+  // Shuffle but keep relatively balanced order
+  return shuffleBalanced(levels);
+}
+
+function shuffleBalanced(levels) {
+  const arr = [...levels];
+  // Fisher-Yates
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ===== QUESTION GENERATION =====
+function generateQuestions(totalQ, genre) {
+  const levels = getLevelDistribution(totalQ);
+  const questions = [];
+  const usedMap = {};
+
+  const activeGenres = genre === 'all' ? [...genreKeys] : [genre];
+
+  // Track usage per genre per level
+  const pools = {};
+  for (const g of activeGenres) {
+    pools[g] = {};
+    for (let lv = 1; lv <= 4; lv++) {
+      pools[g][lv] = [...(questionDB[g][lv] || [])].sort(() => Math.random() - 0.5);
+    }
+  }
+
+  const genrePointers = {};
+  for (const g of activeGenres) {
+    genrePointers[g] = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  }
+
+  // Round-robin genre assignment
+  let genreIndex = 0;
+
+  for (let i = 0; i < totalQ; i++) {
+    const lv = levels[i];
+    let picked = false;
+
+    // Try genres in round-robin
+    for (let attempt = 0; attempt < activeGenres.length; attempt++) {
+      const g = activeGenres[(genreIndex + attempt) % activeGenres.length];
+      const pool = pools[g][lv];
+      const ptr = genrePointers[g][lv];
+
+      if (ptr < pool.length) {
+        questions.push({
+          genre: g,
+          level: lv,
+          q: pool[ptr].q,
+          a: pool[ptr].a,
+        });
+        genrePointers[g][lv]++;
+        genreIndex = (genreIndex + attempt + 1) % activeGenres.length;
+        picked = true;
+        break;
+      }
+    }
+
+    if (!picked) {
+      // Fallback: random from any genre+level
+      const g = activeGenres[Math.floor(Math.random() * activeGenres.length)];
+      const all = questionDB[g][lv] || questionDB[g][1];
+      const q = all[Math.floor(Math.random() * all.length)];
+      questions.push({ genre: g, level: lv, q: q.q, a: q.a });
+    }
+  }
+
+  return questions;
+}
+
+// ===== GAME START =====
+function startGame() {
+  state.questions = generateQuestions(state.totalQ, state.genre);
+  state.currentQ = 0;
+  state.currentPlayer = 0;
+  state.timeLeft = 100;
+  state.passUsed = false;
+  state.timerRunning = false;
+  state.currentInput = '';
+  state.completedQ = new Array(state.totalQ).fill(false);
+  clearInterval(state.timerInterval);
+
+  // Assign each question a player in round-robin order
+  state.questions.forEach((q, i) => {
+    q.assignedPlayer = i % state.players;
+    q.index = i;
+  });
+
+  showQSelectScreen();
+}
+
+// ===== QUESTION SELECT SCREEN =====
+function showQSelectScreen() {
+  stopTimer();
+  showScreen('qSelectScreen');
+  renderQSelectScreen();
+}
+
+function startTimerGlobal() {
+  clearInterval(state.timerInterval);
+  state.timerRunning = true;
+  state.timerInterval = setInterval(() => {
+    if (!state.timerRunning) return;
+    state.timeLeft -= 0.1;
+    if (state.timeLeft <= 0) {
+      state.timeLeft = 0;
+      clearInterval(state.timerInterval);
+      updateTimerDisplay();
+      triggerFail();
+      return;
+    }
+    updateTimerDisplay();
+  }, 100);
+}
+
+function updateQsTimerDisplay() {
+  const el = document.getElementById('qsTimerDisplay');
+  if (!el) return;
+  const val = Math.ceil(state.timeLeft);
+  el.textContent = val;
+  const bar = document.getElementById('qsProgressBar');
+  if (bar) bar.style.width = `${(state.timeLeft / 100) * 100}%`;
+
+  if (state.timeLeft <= 15) {
+    el.className = 'qs-timer-val danger';
+  } else if (state.timeLeft <= 30) {
+    el.className = 'qs-timer-val warning';
+  } else {
+    el.className = 'qs-timer-val';
+  }
+}
+
+function renderQSelectScreen() {
+  const doneCount = state.completedQ.filter(Boolean).length;
+  const total = state.totalQ;
+
+  // Find current player's next unanswered question (for highlighting)
+  // Current player is state.currentPlayer
+  document.getElementById('qsDoneCount').textContent = `${doneCount} / ${total} 問完了`;
+  document.getElementById('qsPlayerInfo').textContent = `Player ${state.currentPlayer + 1} の番`;
+  document.getElementById('qsCiPlayer').textContent = `Player ${state.currentPlayer + 1}`;
+
+  // Group questions by level
+  const byLevel = { 1: [], 2: [], 3: [], 4: [] };
+  state.questions.forEach((q, i) => byLevel[q.level].push(i));
+
+  const container = document.getElementById('qsLevelSections');
+  container.innerHTML = '';
+
+  const levelColors = { 1: 'lv1-badge', 2: 'lv2-badge', 3: 'lv3-badge', 4: 'lv4-badge' };
+  const levelLabels = { 1: 'Level 1 ⭐', 2: 'Level 2 ⭐⭐', 3: 'Level 3 ⭐⭐⭐', 4: 'Level 4 ⭐⭐⭐⭐' };
+
+  for (let lv = 1; lv <= 4; lv++) {
+    const indices = byLevel[lv];
+    if (indices.length === 0) continue;
+
+    const section = document.createElement('div');
+    section.className = 'qs-level-section';
+
+    const header = document.createElement('div');
+    header.className = 'qs-level-header';
+    header.innerHTML = `
+      <span class="qs-lv-badge ${levelColors[lv]}">${levelLabels[lv]}</span>
+      <span class="qs-lv-count">${indices.length}問</span>
+    `;
+    section.appendChild(header);
+
+    const row = document.createElement('div');
+    row.className = 'qs-cards-row';
+
+    indices.forEach(qi => {
+      const q = state.questions[qi];
+      const done = state.completedQ[qi];
+      const card = document.createElement('button');
+      card.className = 'qs-card' + (done ? ' done' : '');
+      card.disabled = done;
+      card.innerHTML = `
+        <div class="qs-card-num">Q${qi + 1}</div>
+        <div class="qs-card-genre">${genreNames[q.genre]}</div>
+      `;
+      if (!done) {
+        card.onclick = () => selectQuestion(qi);
+      }
+      row.appendChild(card);
+    });
+
+    section.appendChild(row);
+    container.appendChild(section);
+  }
+}
+
+function selectQuestion(qi) {
+  state.currentQ = qi;
+  stopTimer();
+  showTransition();
+}
+
+function showTransition() {
+  stopTimer();
+  showScreen('transScreen');
+  const q = state.questions[state.currentQ];
+  document.getElementById('transPlayer').textContent = `Player ${state.currentPlayer + 1}`;
+  document.getElementById('transQnum').textContent = `Q${state.currentQ + 1} — ${genreNames[q.genre]} / Level ${q.level}`;
+
+  let count = 3;
+  document.getElementById('transCountdown').textContent = count;
+
+  const interval = setInterval(() => {
+    count--;
+    if (count <= 0) {
+      clearInterval(interval);
+      showGameScreen();
+    } else {
+      const el = document.getElementById('transCountdown');
+      el.textContent = count;
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = 'countPulse 1s ease-in-out';
+    }
+  }, 800);
+}
+
+function showGameScreen() {
+  showScreen('gameScreen');
+  renderQuestion();
+  startTimerGlobal();
+}
+
+function renderQuestion() {
+  const q = state.questions[state.currentQ];
+
+  // Header
+  const doneCount = state.completedQ ? state.completedQ.filter(Boolean).length : 0;
+  document.getElementById('qnumBadge').textContent = `Q${state.currentQ + 1} (${doneCount + 1}/${state.totalQ})`;
+  document.getElementById('playerBadge').textContent = `Player ${state.currentPlayer + 1} の番`;
+  document.getElementById('genreBadge').textContent = genreNames[q.genre];
+
+  // Level indicator
+  const levelEl = document.getElementById('qLevel');
+  levelEl.className = `q-level level-${q.level}`;
+  levelEl.innerHTML = `<div class="level-dot"></div><span class="level-text">Level ${q.level}</span>`;
+
+  // Question text with 〇 replaced by styled blanks
+  const qTextEl = document.getElementById('qText');
+  let html = q.q.replace(/〇/g, '<span class="blank">?</span>');
+  qTextEl.innerHTML = html;
+
+  // Answer
+  state.currentInput = '';
+  updateAnswerDisplay();
+
+  // Pass button
+  const passBtn = document.getElementById('passBtn');
+  const passUsedBadge = document.getElementById('passUsedBadge');
+  if (state.passUsed) {
+    passBtn.disabled = true;
+    passBtn.style.display = 'none';
+    passUsedBadge.style.display = 'block';
+  } else {
+    passBtn.disabled = false;
+    passBtn.style.display = '';
+    passUsedBadge.style.display = 'none';
+  }
+
+  // Progress bar
+  const pct = ((100 - state.timeLeft) / 100) * 100;
+  document.getElementById('progressBar').style.width = `${100 - pct}%`;
+}
+
+// ===== TIMER =====
+function stopTimer() {
+  state.timerRunning = false;
+}
+
+function updateTimerDisplay() {
+  // Game screen timer
+  const el = document.getElementById('timerDisplay');
+  if (el) {
+    const val = Math.ceil(state.timeLeft);
+    el.textContent = val;
+    const bomb = document.getElementById('bombWrapper');
+    const bar = document.getElementById('progressBar');
+    if (bar) bar.style.width = `${(state.timeLeft / 100) * 100}%`;
+
+    if (state.timeLeft <= 15) {
+      el.className = 'timer-display danger';
+      if (bomb) bomb.className = 'bomb-wrapper shaking danger';
+    } else if (state.timeLeft <= 30) {
+      el.className = 'timer-display warning';
+      if (bomb) bomb.className = 'bomb-wrapper';
+    } else {
+      el.className = 'timer-display';
+      if (bomb) bomb.className = 'bomb-wrapper';
+    }
+  }
+  // Also update qs screen
+  updateQsTimerDisplay();
+}
+
+// ===== INPUT =====
+function inputNum(n) {
+  if (state.currentInput.length >= 6) return;
+  if (n === '-' && state.currentInput.length > 0) return;
+  state.currentInput += n;
+  updateAnswerDisplay();
+}
+
+function clearInput() {
+  state.currentInput = state.currentInput.slice(0, -1);
+  updateAnswerDisplay();
+}
+
+function updateAnswerDisplay() {
+  const el = document.getElementById('answerDisplay');
+  if (state.currentInput === '') {
+    el.textContent = '―';
+    el.className = 'answer-value empty';
+  } else {
+    el.textContent = state.currentInput;
+    el.className = 'answer-value';
+  }
+}
+
+// ===== CONFIRM ANSWER =====
+function confirmAnswer() {
+  if (state.currentInput === '') return;
+
+  const q = state.questions[state.currentQ];
+  const correct = state.currentInput.trim() === q.a.trim();
+
+  stopTimer();
+
+  // Update blank display
+  const blanks = document.querySelectorAll('#qText .blank');
+  blanks.forEach(b => {
+    b.textContent = state.currentInput;
+    if (correct) {
+      b.classList.add('filled');
+    } else {
+      b.style.borderColor = 'var(--accent)';
+      b.style.color = 'var(--accent)';
+    }
+  });
+
+  if (correct) {
+    showFeedback('✅', '正解！', 'correct');
+    setTimeout(() => {
+      hideFeedback();
+      nextQuestion();
+    }, 900);
+  } else {
+    showFeedback('❌', `不正解 (正解: ${q.a})`, 'wrong');
+    setTimeout(() => {
+      hideFeedback();
+      nextQuestion();
+    }, 1200);
+  }
+}
+
+// ===== PASS =====
+function passQuestion() {
+  if (state.passUsed) return;
+  state.passUsed = true;
+  stopTimer();
+  showFeedback('⏭️', 'パス！', 'correct');
+  setTimeout(() => {
+    hideFeedback();
+    state.currentPlayer = (state.currentPlayer + 1) % state.players;
+    showQSelectScreen();
+  }, 700);
+}
+
+// ===== NEXT QUESTION =====
+function nextQuestion() {
+  state.completedQ[state.currentQ] = true;
+
+  const doneCount = state.completedQ.filter(Boolean).length;
+  if (doneCount >= state.totalQ) {
+    triggerSuccess();
+    return;
+  }
+
+  state.currentPlayer = (state.currentPlayer + 1) % state.players;
+  stopTimer();
+  showQSelectScreen();
+}
+
+// ===== FEEDBACK =====
+function showFeedback(icon, msg, type) {
+  document.getElementById('feedbackIcon').textContent = icon;
+  const msgEl = document.getElementById('feedbackMsg');
+  msgEl.textContent = msg;
+  msgEl.className = `feedback-msg ${type}`;
+  document.getElementById('feedbackOverlay').classList.add('show');
+}
+
+function hideFeedback() {
+  document.getElementById('feedbackOverlay').classList.remove('show');
+}
+
+// ===== SUCCESS =====
+function triggerSuccess() {
+  stopTimer();
+  clearInterval(state.timerInterval);
+  const remaining = Math.ceil(state.timeLeft);
+  document.getElementById('successTime').textContent = `${remaining}秒`;
+  document.getElementById('successQ').textContent = `${state.totalQ}問`;
+  showScreen('successScreen');
+  spawnParticles('successParticles', true);
+}
+
+// ===== FAIL =====
+function triggerFail() {
+  stopTimer();
+  clearInterval(state.timerInterval);
+  showScreen('failScreen');
+  spawnParticles('failParticles', false);
+}
+
+// ===== PARTICLES =====
+function spawnParticles(containerId, success) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  const colors = success
+    ? ['#00ff88','#44ff88','#ffff44','#44ffff','#ffffff']
+    : ['#ff4444','#ff8800','#ffcc00','#ff0000','#ffaa00'];
+
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 12 + 4;
+    const x = Math.random() * 100;
+    const y = Math.random() * 100;
+    const dx = (Math.random() - 0.5) * 300;
+    const dy = (Math.random() - 0.5) * 300;
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const delay = Math.random() * 0.5;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${x}%; top:${y}%;
+      background:${color};
+      --dx:${dx}px; --dy:${dy}px;
+      animation: particleFly 1.5s ${delay}s ease-out forwards;
+      box-shadow: 0 0 ${size}px ${color};
+    `;
+    container.appendChild(p);
+  }
+}
+
+// ===== RESTART =====
+function restartGame() {
+  showScreen('startScreen');
+}
+
+// ===== SCREEN MANAGEMENT =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ===== KEYBOARD SUPPORT =====
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('gameScreen').classList.contains('active')) return;
+  const key = e.key;
+  if (key >= '0' && key <= '9') inputNum(key);
+  else if (key === 'Backspace') clearInput();
+  else if (key === 'Enter') confirmAnswer();
+  else if (key === '-') inputNum('-');
+});
+
+// ===== INIT =====
+showScreen('startScreen');
+</script>
+</body>
+</html>
